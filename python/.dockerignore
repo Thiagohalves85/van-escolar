@@ -1,0 +1,52 @@
+# =============================================================================
+# Van Escolar - .dockerignore
+# =============================================================================
+
+# Git
+.git
+.gitignore
+
+# Terraform
+*.tf
+*.tfvars
+terraform/
+
+# Documentation
+*.md
+!requirements.txt
+
+# Tests
+tests/
+test_*.py
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.*
+
+# Database
+*.db
+*.sqlite
+data/
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

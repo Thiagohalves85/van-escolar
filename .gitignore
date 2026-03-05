@@ -1,0 +1,291 @@
+# =============================================================================
+# Van Escolar - .gitignore Completo
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Secrets e Environment (NUNCA COMMITAR)
+# -----------------------------------------------------------------------------
+.env
+.env.local
+.env.producao
+.env.*.local
+*.env
+firebase-service-account.json
+google-services.json
+*.keystore
+*.jks
+*.p12
+*.pem
+oci_api_key.pem
+oci_config
+id_rsa
+id_rsa.pub
+*.tfvars
+!terraform/*.tfvars.example
+
+# -----------------------------------------------------------------------------
+# Terraform
+# -----------------------------------------------------------------------------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.lock
+*.tfplan
+crash.log
+.terraform.lock.hcl
+outputs.json
+
+# -----------------------------------------------------------------------------
+# Docker
+# -----------------------------------------------------------------------------
+*.tar.gz
+docker-compose.override.yml
+.docker/
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# -----------------------------------------------------------------------------
+# Flutter / Mobile
+# -----------------------------------------------------------------------------
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.lock
+
+# Android
+*.iml
+.gradle
+local.properties
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/assetWizardSettings.xml
+.idea/dictionaries
+.idea/libraries
+.idea/caches
+.idea/modules.xml
+.idea/misc.xml
+.idea/vcs.xml
+.idea/modules
+*.iml
+**/android/app/google-services.json
+**/android/app/release/
+**/android/app/debug/
+**/android/app/build/
+**/android/.gradle/
+**/android/build/
+**/android/gradle.properties
+**/android/local.properties
+**/android/van_escolar.keystore
+**/android/key.properties
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/*.xcworkspace
+**/ios/*.xcodeproj
+!**.xcworkspace
+!**.xcodeproj
+
+# Firebase
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+firebase-debug.log
+firestore-debug.log
+
+# -----------------------------------------------------------------------------
+# CI/CD - GitHub Actions
+# -----------------------------------------------------------------------------
+# Não ignorar workflows (.github/workflows/*.yml)
+# Mas ignorar logs e artifacts
+.github/actions-runner/
+.github/artifacts/
+.github/runs/
+
+# -----------------------------------------------------------------------------
+# Build Outputs (Opcional - pode ser ignorado ou não)
+# -----------------------------------------------------------------------------
+# Mobile APK (se não quiser versionar builds)
+**/build/app/outputs/flutter-apk/
+*.apk
+*.aab
+
+# Backend Docker (se não quiser versionar imagens)
+*.tar.gz
+docker-images/
+
+# -----------------------------------------------------------------------------
+# Temporary Files
+# -----------------------------------------------------------------------------
+tmp/
+temp/
+*.tmp
+*.bak
+*.backup
+*.old
+
+# -----------------------------------------------------------------------------
+# Logs
+# -----------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# -----------------------------------------------------------------------------
+# OS Generated Files
+# -----------------------------------------------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+@eaDir/
+
+# Linux
+*~
+.fuse_hidden*
+.Trash-*
+.nfs*
+
+# -----------------------------------------------------------------------------
+# App Specific
+# -----------------------------------------------------------------------------
+# Test files que não devem ser versionadas
+test-results/
+screenshots/
+exports/
+
+# Development
+*.orig
+patch-patch/
+

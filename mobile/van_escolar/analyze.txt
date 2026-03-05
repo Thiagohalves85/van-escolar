@@ -1,0 +1,18 @@
+Analyzing van_escolar...
+
+  error - test\core\errors\error_handler_test.dart:8:20 - Expected to find ';'. - expected_token
+  error - test\core\errors\error_handler_test.dart:8:33 - Functions must have an explicit list of parameters. Try adding a parameter list. - missing_function_parameters
+  error - test\core\errors\error_handler_test.dart:13:25 - The argument type 'RequestOptions Function()' can't be assigned to the parameter type 'RequestOptions'.  - argument_type_not_assignable
+  error - test\core\errors\error_handler_test.dart:16:27 - The argument type 'RequestOptions Function()' can't be assigned to the parameter type 'RequestOptions'.  - argument_type_not_assignable
+  error - test\core\errors\error_handler_test.dart:49:27 - The argument type 'RequestOptions Function()' can't be assigned to the parameter type 'RequestOptions'.  - argument_type_not_assignable
+  error - test\core\errors\error_handler_test.dart:60:27 - The argument type 'RequestOptions Function()' can't be assigned to the parameter type 'RequestOptions'.  - argument_type_not_assignable
+  error - test\core\errors\error_handler_test.dart:70:27 - The argument type 'RequestOptions Function()' can't be assigned to the parameter type 'RequestOptions'.  - argument_type_not_assignable
+  error - test\core\errors\error_handler_test.dart:73:29 - The argument type 'RequestOptions Function()' can't be assigned to the parameter type 'RequestOptions'.  - argument_type_not_assignable
+warning - test\core\errors\error_handler_test.dart:8:20 - The value of the local variable 'get' isn't used. Try removing the variable or using it. - unused_local_variable
+   info - lib\presentation\features\auth\role_selection_screen.dart:74:47 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - lib\presentation\features\empresa\link_children_screen.dart:36:17 - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - lib\presentation\features\empresa\link_children_screen.dart:37:17 - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - lib\presentation\features\empresa\link_children_screen.dart:43:19 - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - lib\presentation\features\empresa\link_children_screen.dart:44:19 - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+
+14 issues found.

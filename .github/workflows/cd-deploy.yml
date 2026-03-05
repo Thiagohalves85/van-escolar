@@ -1,0 +1,241 @@
+name: CD - Deploy Aplicação + APK
+
+on:
+  workflow_run:
+    workflows: ["CD - Infraestrutura Terraform"]
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+      build_apk:
+        description: 'Build APK along with deployment'
+        required: false
+        default: true
+        type: boolean
+
+env:
+  DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/van-escolar-api
+  FLUTTER_VERSION: '3.19.0'
+
+jobs:
+  deploy-backend:
+    name: Deploy Backend to OCI
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    environment: production
+    outputs:
+      instance_ip: ${{ steps.set-ip.outputs.INSTANCE_IP }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.OCI_SSH_PRIVATE_KEY }}" > ~/.ssh/van_escolar_key
+          chmod 600 ~/.ssh/van_escolar_key
+          ssh-keyscan -H ${{ secrets.OCI_INSTANCE_IP }} >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Get Terraform Outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: tf-outputs
+          path: ./tf-outputs
+        if: github.event_name == 'workflow_run'
+
+      - name: Set Instance IP
+        id: set-ip
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_run" ]; then
+            INSTANCE_IP=$(cat ./tf-outputs/instance_public_ip.json | jq -r '.value')
+          else
+            INSTANCE_IP="${{ secrets.OCI_INSTANCE_IP }}"
+          fi
+          echo "INSTANCE_IP=$INSTANCE_IP" >> $GITHUB_ENV
+          echo "INSTANCE_IP=$INSTANCE_IP" >> $GITHUB_OUTPUT
+
+      - name: Deploy Application
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ env.INSTANCE_IP }}
+          username: opc
+          key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          script: |
+            cd /home/opc/van-escolar/python
+            
+            # Pull latest code
+            git pull origin main
+            
+            # Copy environment files
+            echo "${{ secrets.ENV_PRODUCAO }}" > .env.producao
+            echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" | base64 -d > firebase-service-account.json
+            chmod 600 .env.producao
+            chmod 600 firebase-service-account.json
+            
+            # Stop old containers
+            docker-compose -f docker-compose.producao.yml down
+            
+            # Build and start new containers
+            docker-compose -f docker-compose.producao.yml build --no-cache
+            docker-compose -f docker-compose.producao.yml up -d
+            
+            # Wait for health check
+            echo "Waiting for application to be healthy..."
+            for i in {1..30}; do
+              if curl -f http://localhost:8080/health > /dev/null 2>&1; then
+                echo "✅ Application is healthy!"
+                exit 0
+              fi
+              sleep 5
+            done
+            
+            echo "❌ Application failed to start!"
+            docker-compose logs api
+            exit 1
+
+      - name: Run Migrations
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ env.INSTANCE_IP }}
+          username: opc
+          key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          script: |
+            cd /home/opc/van-escolar/python
+            docker exec van_escolar_api python -c "from app.database.connection import init_db; init_db()"
+
+      - name: Verify Deployment
+        run: |
+          echo "Verifying deployment at http://${{ env.INSTANCE_IP }}:8080"
+          curl -f http://${{ env.INSTANCE_IP }}:8080/health || exit 1
+
+      - name: Send Backend Notification
+        run: |
+          echo "✅ Backend deploy realizado com sucesso!"
+          echo "API disponível em: http://${{ env.INSTANCE_IP }}:8080"
+          echo "Swagger UI: http://${{ env.INSTANCE_IP }}:8080/docs"
+
+  build-apk:
+    name: Build APK Release
+    runs-on: ubuntu-latest
+    needs: deploy-backend
+    if: ${{ github.event.inputs.build_apk == 'true' || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set Instance IP
+        id: set-ip
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_run" ]; then
+            INSTANCE_IP=$(cat ./tf-outputs/instance_public_ip.json | jq -r '.value' 2>/dev/null || echo "${{ secrets.OCI_INSTANCE_IP }}")
+          else
+            INSTANCE_IP="${{ secrets.OCI_INSTANCE_IP }}"
+          fi
+          echo "INSTANCE_IP=$INSTANCE_IP" >> $GITHUB_ENV
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        working-directory: ./mobile/van_escolar
+        run: flutter pub get
+
+      - name: Decode keystore
+        working-directory: ./mobile/van_escolar/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo $KEYSTORE_BASE64 | base64 --decode > van_escolar.keystore
+
+      - name: Build APK
+        working-directory: ./mobile/van_escolar
+        env:
+          API_URL: http://${{ env.INSTANCE_IP }}:8080
+        run: |
+          flutter build apk --release \
+            --dart-define=API_URL=$API_URL \
+            --build-number=${{ github.run_number }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: ./mobile/van_escolar/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Release v1.0.${{ github.run_number }} - Deploy Automático"
+          body: |
+            ## 🚀 Deploy Automático
+            
+            ### Backend
+            - ✅ Deploy realizado na OCI
+            - 🌐 API: http://${{ env.INSTANCE_IP }}:8080
+            - 📖 Swagger: http://${{ env.INSTANCE_IP }}:8080/docs
+            
+            ### Mobile
+            - ✅ APK gerada automaticamente
+            - 📱 Download: app-release.apk
+            
+            ### Mudanças
+            ${{ github.event.head_commit.message }}
+          files: ./mobile/van_escolar/build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Send APK Notification
+        run: |
+          echo "✅ APK buildada com sucesso!"
+          echo "Download em: https://github.com/${{ github.repository }}/releases/tag/v1.0.${{ github.run_number }}"
+
+  notify-complete:
+    name: Notify Complete Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy-backend, build-apk]
+    if: always()
+    steps:
+      - name: Send complete notification
+        run: |
+          echo "============================================"
+          echo "✅ CI/CD PIPELINE COMPLETO!"
+          echo "============================================"
+          echo ""
+          echo "🔷 Backend:"
+          echo "   Status: ${{ needs.deploy-backend.result }}"
+          echo "   API: http://${{ secrets.OCI_INSTANCE_IP }}:8080"
+          echo "   Swagger: http://${{ secrets.OCI_INSTANCE_IP }}:8080/docs"
+          echo ""
+          echo "📱 Mobile APK:"
+          echo "   Status: ${{ needs.build-apk.result }}"
+          echo "   Release: https://github.com/${{ github.repository }}/releases"
+          echo ""
+          echo "============================================"
+          
+          if [ "${{ needs.deploy-backend.result }}" == "success" ] && [ "${{ needs.build-apk.result }}" == "success" ]; then
+            echo "🎉 SUCESSO TOTAL!"
+            exit 0
+          else
+            echo "⚠️ Alguns passos falharam. Verifique os logs."
+            exit 1
+          fi

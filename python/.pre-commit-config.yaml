@@ -1,0 +1,194 @@
+# =============================================================================
+# Van Escolar - Pre-commit Hooks Configuration
+# =============================================================================
+# Para instalar: pip install pre-commit && pre-commit install
+# =============================================================================
+
+repos:
+  # =============================================================================
+  # Git Hooks
+  # =============================================================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      # Arquivos grandes
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      
+      # Merge conflicts
+      - id: check-merge-conflict
+      
+      # Private keys
+      - id: detect-private-key
+      
+      # Trailing whitespace
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      
+      # End of files
+      - id: end-of-file-fixer
+        exclude: \.db$
+      
+      # Check YAML
+      - id: check-yaml
+      
+      # Check JSON
+      - id: check-json
+      
+      # Check TOML
+      - id: check-toml
+      
+      # Debug statements
+      - id: debug-statements
+  
+  # =============================================================================
+  # Python - Linting
+  # =============================================================================
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.0.0
+    hooks:
+      - id: flake8
+        args: [
+          '--max-line-length=100',
+          '--extend-ignore=E203,W503',
+          '--exclude=.venv,venv,build,dist,__pycache__',
+        ]
+  
+  # =============================================================================
+  # Python - Formatting (Black)
+  # =============================================================================
+  - repo: https://github.com/psf/black
+    rev: 23.12.1
+    hooks:
+      - id: black
+        args: [
+          '--line-length=100',
+          '--target-version=py311',
+        ]
+        exclude: ^python/venv/|python/build/|python/dist/
+  
+  # =============================================================================
+  # Python - Import Sorting (isort)
+  # =============================================================================
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args: [
+          '--profile=black',
+          '--line-length=100',
+        ]
+  
+  # =============================================================================
+  # Python - Type Checking (mypy)
+  # =============================================================================
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        args: [
+          '--python-version=3.11',
+          '--ignore-missing-imports',
+          '--disallow-untyped-defs=False',
+          '--disallow-incomplete-defs=False',
+          '--check-untyped-defs=True',
+          '--no-implicit-optional=True',
+          '--warn-redundant-casts=True',
+          '--warn-unused-ignores=True',
+          '--warn-no-return=True',
+          '--strict-equality=True',
+        ]
+        additional_dependencies: [
+          'types-all',
+          'pydantic',
+          'sqlalchemy',
+          'fastapi',
+        ]
+        exclude: ^python/venv/|python/build/|python/dist/|python/tests/
+  
+  # =============================================================================
+  # Security - Bandit
+  # =============================================================================
+  - repo: https://github.com/pycqa/bandit
+    rev: 1.7.5
+    hooks:
+      - id: bandit
+        args: [
+          '-r',
+          'python/app',
+          '-ll',
+          '-ii',
+          '--skip=B101',  # Skip assert_used
+        ]
+  
+  # =============================================================================
+  # Security - Safety (dependencies)
+  # =============================================================================
+  - repo: https://github.com/pycqa/safety
+    rev: 2.3.5
+    hooks:
+      - id: safety
+        args: [
+          'check',
+          '-r',
+          'python/requirements.txt',
+          '--ignore=70612',  # Ignore specific vulnerability if needed
+        ]
+  
+  # =============================================================================
+  # Terraform
+  # =============================================================================
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.86.0
+    hooks:
+      - id: terraform_fmt
+        files: ^terraform/
+      - id: terraform_validate
+        files: ^terraform/
+        args:
+          - --hook-config=--parallelism-limit=1
+  
+  # =============================================================================
+  # Secrets Detection
+  # =============================================================================
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: [
+          '--baseline',
+          '.secrets.baseline',
+          '--exclude-files',
+          'test_.*.py',
+        ]
+  
+  # =============================================================================
+  # Documentation
+  # =============================================================================
+  - repo: https://github.com/pycqa/pydocstyle
+    rev: 6.3.0
+    hooks:
+      - id: pydocstyle
+        args: [
+          '--ignore=D100,D104,D203,D212,D401',
+          '--match=(?!test_).*\.py',
+        ]
+        files: ^python/app/
+  
+  # =============================================================================
+  # Shell Scripts
+  # =============================================================================
+  - repo: https://github.com/lovesegfault/beautysh
+    rev: v6.2.1
+    hooks:
+      - id: beautysh
+        files: \.sh$
+  
+  # =============================================================================
+  # Docker
+  # =============================================================================
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint-docker
+        files: Dockerfile$

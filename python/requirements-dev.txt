@@ -1,0 +1,28 @@
+# =============================================================================
+# Van Escolar - Requirements para Desenvolvimento e Testes
+# =============================================================================
+
+# Dependências da aplicação (produção)
+-r requirements.txt
+
+# Testes
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.11.0
+httpx>=0.24.0
+
+# Qualidade de código
+flake8>=6.1.0
+black>=23.7.0
+isort>=5.12.0
+mypy>=1.4.0
+pylint>=2.17.0
+
+# Segurança
+bandit>=1.7.0
+safety>=2.3.0
+
+# Utilitários de desenvolvimento
+ipython>=8.14.0
+pre-commit>=3.3.0

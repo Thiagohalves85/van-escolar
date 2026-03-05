@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.producao
+    container_name: van_escolar_api
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.producao
+    environment:
+      - APP_PORT=8080
+      - DEBUG=false
+      - DB_DRIVER=oracle
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=1522
+      - DB_SERVICE_NAME=${DB_SERVICE_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
+      - FIREBASE_CREDENTIALS_PATH=/app/firebase-service-account.json
+    volumes:
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
+      - ./wallet:/app/wallet:ro
+    restart: unless-stopped
+    networks:
+      - van_escolar_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  van_escolar_network:
+    driver: bridge

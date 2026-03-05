@@ -1,0 +1,83 @@
+# =============================================================================
+# Van Escolar - Terraform Variables
+# =============================================================================
+# Copie este arquivo para terraform.tfvars e preencha com seus valores
+# ⚠️ NUNCA faça commit do arquivo terraform.tfvars!
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# OCI Authentication
+# -----------------------------------------------------------------------------
+# Obter em: Profile -> User Settings -> API Keys
+tenancy_ocid     = "ocid1.tenancy.oc1..xxxxxx"
+user_ocid        = "ocid1.user.oc1..xxxxxx"
+fingerprint      = "xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx"
+private_key_path = "~/.oci/oci_api_key.pem"
+
+# -----------------------------------------------------------------------------
+# OCI Region and Compartment
+# -----------------------------------------------------------------------------
+# Regiões Free Tier disponíveis:
+# - us-ashburn-1 (US East)
+# - us-phoenix-1 (US West)
+# - eu-frankfurt-1 (Europe)
+# - ap-osaka-1 (Asia Pacific)
+# - ap-seoul-1 (Asia Pacific)
+# - ap-tokyo-1 (Asia Pacific)
+# - ap-mumbai-1 (Asia Pacific)
+# - sa-saopaulo-1 (South America - São Paulo)
+region           = "sa-saopaulo-1"
+compartment_ocid = "ocid1.compartment.oc1..xxxxxx"
+
+# -----------------------------------------------------------------------------
+# SSH Key
+# -----------------------------------------------------------------------------
+# Gerar chave: ssh-keygen -t ed25519 -f ~/.ssh/van_escolar -C "van-escolar-oci"
+ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... seu-email@email.com"
+ssh_private_key_path = "~/.ssh/van_escolar"
+
+# -----------------------------------------------------------------------------
+# Instance Configuration (Free Tier)
+# -----------------------------------------------------------------------------
+# VM.Standard.A1.Flex: Até 4 OCPUs e 24GB RAM (ARM Ampere)
+# VM.Standard.E2.1.Micro: 1/8 OCPU e 1GB RAM (x86)
+instance_shape = "VM.Standard.A1.Flex"
+ocpus          = 2
+memory_in_gbs  = 12
+
+# -----------------------------------------------------------------------------
+# Application Configuration
+# -----------------------------------------------------------------------------
+app_name        = "van-escolar"
+app_environment = "prod"
+app_port        = 8080
+
+# -----------------------------------------------------------------------------
+# Security - JWT Secret
+# -----------------------------------------------------------------------------
+# ⚠️ IMPORTANTE: Gere um secret único para produção!
+# Comando para gerar: openssl rand -base64 64
+# NUNCA use este valor de exemplo em produção!
+jwt_secret = "CHANGE_THIS_JWT_SECRET_RUN_openssl_rand_-base64_64"
+
+# -----------------------------------------------------------------------------
+# Database Configuration
+# -----------------------------------------------------------------------------
+# Database: sqlite ou postgres
+db_driver = "sqlite"
+
+# -----------------------------------------------------------------------------
+# Optional: HTTPS and Domain
+# -----------------------------------------------------------------------------
+enable_https  = false
+domain_name   = ""
+
+# -----------------------------------------------------------------------------
+# Tags
+# -----------------------------------------------------------------------------
+default_tags = {
+  Application = "van-escolar"
+  ManagedBy   = "terraform"
+  Environment = "prod"
+  Owner       = "seu-email@email.com"
+}

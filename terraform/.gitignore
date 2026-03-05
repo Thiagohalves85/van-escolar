@@ -1,0 +1,40 @@
+# =============================================================================
+# Terraform .gitignore
+# =============================================================================
+
+# Terraform files
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.lock.hcl
+crash.log
+
+# Directory
+.terraform/
+.terraform.lock.hcl
+
+# Variables (IMPORTANT: Never commit actual variables!)
+terraform.tfvars
+terraform.tfvars.json
+
+# Keep example file
+!terraform.tfvars.example
+
+# Sensitive files
+*.pem
+*.key
+ssh_keys/
+credentials/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
